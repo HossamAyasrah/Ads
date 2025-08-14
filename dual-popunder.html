@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dual Pop‑Under</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;padding:32px;background:#fafafa;color:#222}
+    .wrap{max-width:720px;margin:auto}
+    .card{background:#fff;border:1px solid #eee;border-radius:12px;padding:24px;box-shadow:0 6px 16px rgba(0,0,0,.06)}
+    h1{font-size:22px;margin:0 0 12px}
+    p{line-height:1.7;margin:0 0 12px}
+    code{background:#f3f3f3;padding:2px 6px;border-radius:6px}
+    .badge{display:inline-block;font-size:12px;padding:6px 10px;border-radius:999px;background:#efefef;margin:4px 6px 0 0}
+    .small{opacity:.7}
+    .btn{display:inline-block;margin-top:8px;padding:10px 14px;border:1px solid #ddd;border-radius:10px;text-decoration:none}
+  </style>
+  <script>
+  /* ===========================
+     Dual Pop-Under (Standalone)
+     - Tries once on load (no click)
+     - Once per 24h via localStorage
+     - Pop-under: keeps this tab focused
+     =========================== */
+  (function () {
+    // ====== CONFIG: put your links here ======
+    var AD1 = "https://viinnqwx.com/dc/?blockID=382560";
+    var AD2 = "https://alnagerunimpugnedcrowbar.com/R7rdx0755a59a50e936a9b958905b0f4f30bafcffed73?q=";
+    var POP_WIDTH  = 800;
+    var POP_HEIGHT = 600;
+    var COOLDOWN_HOURS = 24; // open once per user per 24h
+    var LOAD_DELAY_MS = 600; // small delay after load
+
+    var KEY = "dual_popunder_last_ts_v1";
+
+    // Skip bots
+    var ua = navigator.userAgent || "";
+    var isBot = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit/i.test(ua);
+    if (isBot) return;
+
+    function withinCooldown() {
+      try {
+        var last = localStorage.getItem(KEY);
+        if (!last) return false;
+        var elapsedH = (Date.now() - parseInt(last, 10)) / 36e5;
+        return elapsedH < COOLDOWN_HOURS;
+      } catch (e) { return false; }
+    }
+    function markShown(){ try{ localStorage.setItem(KEY, String(Date.now())); }catch(e){} }
+
+    function openPopUnder(url) {
+      try {
+        var f = "noopener,noreferrer,width=" + POP_WIDTH + ",height=" + POP_HEIGHT + ",resizable=yes,scrollbars=yes";
+        var w = window.open(url, "_blank", f);
+        if (w && typeof w.blur === "function") {
+          w.blur();          // send new window to background
+          try { w.opener = null; } catch(e){}
+          window.focus();    // keep this tab in front
+          return true;
+        }
+      } catch(e) {}
+      return false;
+    }
+
+    function openBoth() {
+      openPopUnder(AD1);
+      setTimeout(function(){ openPopUnder(AD2); }, 450);
+      markShown();
+    }
+
+    function tryAuto() {
+      if (withinCooldown()) return;
+      if (document.hidden) return; // don't fire when tab is backgrounded
+      setTimeout(openBoth, LOAD_DELAY_MS);
+    }
+
+    if (document.readyState === "complete" || document.readyState === "interactive") {
+      setTimeout(tryAuto, 0);
+    } else {
+      document.addEventListener("DOMContentLoaded", tryAuto, { once: true });
+    }
+
+    // Optional: also try once when the tab first gains focus
+    var triedOnFocus = false;
+    window.addEventListener("focus", function(){
+      if (triedOnFocus || withinCooldown()) return;
+      triedOnFocus = true;
+      setTimeout(tryAuto, 200);
+    }, { once: true });
+  })();
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>صفحة جاهزة بميزة إعلانين Pop‑Under</h1>
+      <p>تفتح هذه الصفحة إعلانين في تبويبين بالخلفية (Pop‑Under) مرة واحدة لكل زائر خلال 24 ساعة، بدون الحاجة إلى بلوجر.</p>
+      <p class="small">روابط الإعلان مضمنة داخل الملف ويمكن تعديلها بفتح الملف في أي محرر نصي وتغيير المتغيرين <code>AD1</code> و <code>AD2</code>.</p>
+      <div>
+        <span class="badge">Pop‑Under</span>
+        <span class="badge">Auto on Load</span>
+        <span class="badge">1× / 24h</span>
+      </div>
+      <p class="small">ملاحظة: قد تمنع بعض المتصفحات النوافذ التلقائية وفق إعدادات المستخدم.</p>
+      <a class="btn" href="#" onclick="location.reload()">تحديث الصفحة</a>
+    </div>
+  </div>
+</body>
+</html>
